@@ -10,9 +10,10 @@ from pathlib import Path
 import ctypes as c
 
 from windows_route import P, CABLE_91_ID, CAPTURE_ID, create, invoke, release, guid
+from runtime_paths import state_path
 
 IDS=(CABLE_91_ID,CAPTURE_ID)
-BACKUP=Path(__file__).with_name('Original_Endpoint_Formats.json')
+BACKUP=state_path('Original_Endpoint_Formats.json')
 FORMAT=struct.pack('<HHIIHHHHI',0xfffe,10,48000,1440000,30,24,22,24,0x6ff)+bytes(
     guid('00000001-0000-0010-8000-00AA00389B71'))
 
@@ -43,12 +44,18 @@ def apply(restore=False):
     policy=create('870AF99C-171D-4F9E-AF0D-E63DF40C2BC9','F8679F50-850A-41CF-9C72-430F290290C8')
     try:
         before={id:get_format(policy,id) for id in IDS}
-        if not BACKUP.exists():
-            BACKUP.write_text(json.dumps({id:b.hex() for id,b in before.items()},indent=2))
-        desired=({id:bytes.fromhex(value) for id,value in json.loads(BACKUP.read_text()).items()}
-                 if restore else dict.fromkeys(IDS,FORMAT))
-        if set(desired)!=set(IDS):
-            raise RuntimeError('Saved endpoint formats belong to a different installation')
+        saved=json.loads(BACKUP.read_text()) if BACKUP.exists() else {}
+        if restore:
+            if not all(id in saved for id in IDS):
+                raise RuntimeError('Saved endpoint formats are unavailable for the current installation')
+            desired={id:bytes.fromhex(saved[id]) for id in IDS}
+        else:
+            for id,value in before.items():
+                saved.setdefault(id,value.hex())
+            temporary=BACKUP.with_suffix('.tmp')
+            temporary.write_text(json.dumps(saved,indent=2),encoding='utf-8')
+            temporary.replace(BACKUP)
+            desired=dict.fromkeys(IDS,FORMAT)
         try:
             for endpoint,fmt in desired.items():
                 if before[endpoint]!=fmt:

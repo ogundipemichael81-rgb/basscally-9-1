@@ -43,6 +43,7 @@ def qualify(seconds,workers):
     if native['median_ms']>=baseline['median_ms']:
         raise RuntimeError(f'The native transport did not reduce measured latency on this device. See {folder / "latency.json"}')
     profile.update({'enabled':True,'backend':'native WASAPI direct virtual capture',
+                    'capture_period_frames':stress['capture_period'],'render_period_frames':stress['render_period'],
                     'baseline_measured_ms':baseline['median_ms'],'native_measured_ms':native['median_ms'],
                     'stress_report':str((folder/'stress.json').relative_to(root)),
                     'latency_report':str((folder/'latency.json').relative_to(root)),

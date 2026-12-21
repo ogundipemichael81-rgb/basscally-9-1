@@ -1,0 +1,11 @@
+Basscally 9.1 for Windows x64
+
+This installer includes the Basscally application, its Python runtime, the native C++ WASAPI bridge, HRTF measurement asset, and third-party dependency notices. The app will select its native transport on compatible Windows audio endpoints, with compatibility fallback available. The original Windows endpoint formats are saved in your local application data on first launch.
+
+VB-CABLE is developed and licensed separately by VB-Audio Software (www.vb-cable.com). The included driver package is distributed as supplied by VB-Audio. VB-CABLE is donationware, all participations are welcome. You can support the developer at https://vb-audio.com/Cable/ and review professional-use licensing terms at https://vb-audio.com/Services/licensing.htm.
+
+If the multichannel driver is missing, setup opens the official signed VB-CABLE driver installer. Confirm its installation and restart Windows as required. If the driver is already available, this step is omitted. Uninstalling Basscally leaves VB-CABLE available for other applications.
+
+Basscally is open source under the MIT License. The first installer release has been tested on the development Windows x64 machine. Driver behavior, audio latency and hardware compatibility vary by system. Read the project documentation for benchmark results and current limitations.
+
+Source, documentation and updates: https://github.com/ogundipemichael81-rgb/basscally-9-1

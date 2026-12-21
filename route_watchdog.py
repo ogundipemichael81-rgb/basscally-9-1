@@ -3,9 +3,7 @@ import ctypes as c
 import sys
 from windows_route import CABLE_IDS, defaults, set_defaults
 
-if __name__=='__main__':
-    pid=int(sys.argv[1])
-    restore=sys.argv[2:5]
+def run(pid,restore):
     kernel=c.WinDLL('kernel32',use_last_error=True)
     kernel.OpenProcess.restype=c.c_void_p
     kernel.WaitForSingleObject.argtypes=(c.c_void_p,c.c_uint)
@@ -19,3 +17,7 @@ if __name__=='__main__':
             for actual,old in zip(current,restore)]
     if target!=current:
         set_defaults(target)
+
+
+if __name__=='__main__':
+    run(int(sys.argv[1]),sys.argv[2:5])

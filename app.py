@@ -17,6 +17,7 @@ from monitor import Headphones, RATE, ARRIVAL, STREAM_BLOCK, STREAM_LATENCY, WIN
 from scipy.signal import butter,sosfilt
 from windows_route import defaults, set_defaults, CABLE_ID, CABLE_91_ID, CABLE_IDS, PHYSICAL_ID, physical_name, physical_endpoint
 from native_transport import NativeStream
+from runtime_paths import ROOT,state_path
 import sounddevice as sd
 
 
@@ -41,8 +42,8 @@ class Window(tk.Tk):
         self.callback_max_ms = 0.
         self.callback_io_span_ms = None
         self.test_thread = None
-        self.health_path = Path(__file__).with_name('Playback_Status.json')
-        self.settings_path = Path(__file__).with_name('Playback_Settings.json')
+        self.health_path = state_path('Playback_Status.json')
+        self.settings_path = state_path('Playback_Settings.json')
         self.messages = queue.SimpleQueue()
         self.restore_ids = None
         self.level = (0.,0.)
@@ -169,10 +170,13 @@ class Window(tk.Tk):
                          for endpoint in defaults()]
             if not all(restore_ids):
                 raise RuntimeError('A physical playback endpoint is required for safe restoration')
-            native_supported=(count==10 and output_id is not None and self.native_profile_available())
+            native_profile=self.native_profile() if count==10 and output_id is not None else None
+            native_supported=bool(native_profile)
             if native_supported and not self.native_failed:
                 try:
-                    native=NativeStream(self.callback,loopback=False,block=STREAM_BLOCK,destination_id=output_id)
+                    native=NativeStream(self.callback,loopback=False,block=STREAM_BLOCK,destination_id=output_id,
+                                        capture_period=native_profile.get('capture_period_frames',0),
+                                        render_period=native_profile.get('render_period_frames',0))
                     native.start()
                     self.stream=native
                     self.transport='native WASAPI'
@@ -187,8 +191,8 @@ class Window(tk.Tk):
                 self.stream.start()
                 self.transport='PortAudio WASAPI'
             self.restore_ids=restore_ids
-            self.watchdog=subprocess.Popen([sys.executable,str(Path(__file__).with_name('route_watchdog.py')),
-                              str(os.getpid()),*self.restore_ids],
+            watchdog=[sys.executable,'--watchdog'] if getattr(sys,'frozen',False) else [sys.executable,str(ROOT/'route_watchdog.py')]
+            self.watchdog=subprocess.Popen([*watchdog,str(os.getpid()),*self.restore_ids],
                              creationflags=subprocess.CREATE_NO_WINDOW)
             set_defaults([route_id]*3)
             self.stream_started=perf_counter()
@@ -200,14 +204,16 @@ class Window(tk.Tk):
             if recovering and not self.stream:
                 self.schedule_recovery()
 
-    def native_profile_available(self):
+    def native_profile(self):
         try:
-            root=Path(__file__).parent
-            profile=json.loads((root/'Native_Transport_Profile.json').read_text(encoding='utf-8'))
-            return (profile['enabled'] and profile['dll_sha256']==
-                    hashlib.sha256((root/'native_wasapi.dll').read_bytes()).hexdigest())
+            local=state_path('Native_Transport_Profile.json')
+            profile_path=local if local.exists() else ROOT/'Release_Native_Profile.json'
+            profile=json.loads(profile_path.read_text(encoding='utf-8'))
+            if profile['enabled'] and profile['dll_sha256']==hashlib.sha256((ROOT/'native_wasapi.dll').read_bytes()).hexdigest():
+                return profile
         except (OSError,ValueError,KeyError,TypeError):
-            return False
+            pass
+        return None
 
     def schedule_recovery(self):
         if self.retry_job is not None or self.recovery_attempts>=3:
@@ -395,7 +401,7 @@ class Window(tk.Tk):
         self.destroy()
 
 
-if __name__=='__main__':
+def main(configure_endpoints=False):
     kernel=ctypes.WinDLL('kernel32',use_last_error=True)
     kernel.CreateMutexW.argtypes=(ctypes.c_void_p,ctypes.c_int,ctypes.c_wchar_p)
     kernel.CreateMutexW.restype=ctypes.c_void_p
@@ -413,6 +419,16 @@ if __name__=='__main__':
             user32.ShowWindow(hwnd,9)
             user32.SetForegroundWindow(hwnd)
     else:
+        if configure_endpoints:
+            try:
+                from native_format import apply
+                apply()
+            except Exception as error:
+                state_path('Format_Startup_Error.txt').write_text(str(error),encoding='utf-8')
         Window().mainloop()
     kernel.CloseHandle.argtypes=(ctypes.c_void_p,)
     kernel.CloseHandle(handle)
+
+
+if __name__=='__main__':
+    main()

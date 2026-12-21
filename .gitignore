@@ -1,6 +1,13 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv-installer/
+.installer-tools/
+/installer/build/
+/installer/dist/
+/installer/output/
+/installer/staging/
+/installer/test-install/
 *.dll
 *.obj
 *.lib
@@ -11,7 +18,10 @@ __pycache__/
 /Playback_Status.json
 /Original_Endpoint_Formats.json
 /Format_Startup_Error.txt
+/Launch_Error.txt
 /Native_Transport_Profile.json
 /qualification/
 /reports/
 /*.wav
+/installer/test-state/
+/installer/build-log.txt
