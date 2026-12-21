@@ -12,7 +12,16 @@ Basscally renders nine individually located full-range speakers and one LFE chan
 - C++ shared-mode WASAPI capture and playback with separate native capture, DSP and rendering threads.
 - Automatic compatibility fallback to the established PortAudio WASAPI path and Windows playback restoration on failure.
 
-## Quick start
+## Download
+
+The current release is distributed as source code. Download and extract the [ZIP archive](https://github.com/ogundipemichael81-rgb/basscally-9-1/archive/refs/heads/main.zip), or clone the repository with Git:
+
+```powershell
+git clone https://github.com/ogundipemichael81-rgb/basscally-9-1.git
+cd basscally-9-1
+```
+
+## Install and run
 
 **Requirements:** Windows 10 or 11 x64, Python 3.12 or newer (the development machine uses Python 3.14), headphones, and [VB-CABLE Pack46](https://vb-audio.com/Cable/) or newer with its multichannel endpoint. VB-CABLE is independently distributed by VB-Audio under its donationware license; please support its developers and see their [professional-use licensing terms](https://vb-audio.com/Services/licensing.htm).
 
@@ -27,6 +36,13 @@ Basscally renders nine individually located full-range speakers and one LFE chan
 
 3. Run `python launch.py` or open `Start_Basscally.cmd`. The launcher discovers the Windows cable endpoints and configures their ten-channel 48 kHz PCM format, saving the original formats locally. Pick your physical headphone endpoint and use **Start** or **Stop** to control system-wide routing.
 4. Play stereo content in Auto Surround or Rear +30°. Use Native 9.1 for discrete ten-channel sources, or select a speaker in **Test 9.1 channels** to audition its position.
+
+If PowerShell prevents virtual-environment activation, the environment's Python executable also works directly:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe launch.py
+```
 
 The initial setup uses the PortAudio compatibility transport until the native transport is built and qualified on the current machine. Closing the monitor restores the previous Windows playback routes. `Restore_Windows_Audio.cmd` provides emergency restoration after the monitor is closed. To restore original cable endpoint formats, close the monitor and run `python native_format.py --restore`.
 
@@ -43,11 +59,35 @@ Qualification generates a ten-channel test stream, checks the native capture/ren
 
 The next time `launch.py` starts, the qualified native bridge is automatically selected for compatible 48 kHz stereo playback endpoints. Other devices preserve the compatibility transport. Native timing and delivery counters appear in the app's health status.
 
-### Test results from the development machine
+## Benchmarks
 
-The final native transport measured **73.01 ms** versus **82.28 ms** for PortAudio using matched signals between the virtual and physical Windows render endpoints. In a 90-second test with four competing processing workloads and 92 mode changes, the input and playback queues reported zero delivery interruptions. One processing-budget overrun was absorbed by the independent queues. These measurements characterize a particular Windows/Realtek setup, and other hardware will differ.
+The development machine uses Windows, VB-CABLE and a Realtek headphone output. Tests used 48 kHz PCM and matched signals between the virtual and physical Windows render endpoints.
+
+| Metric | Result |
+| --- | ---: |
+| PortAudio measured playback latency | 82.28 ms |
+| Native WASAPI measured playback latency | **73.01 ms** |
+| Measured latency reduction | 9.27 ms (11.3%) |
+| DSP algorithmic delay | 11.67 ms |
+| Sustained transport stress test | 90 seconds |
+| Competing spectral workloads | 4 |
+| Playback mode changes | 92 |
+| Capture discontinuities | 0 |
+| Input/output overruns and playback underruns | 0 |
+| Processing-budget overruns | 1, absorbed by the queues |
+| Standalone DSP regression tests | 6 passed |
 
 [Latency data](docs/Native_WASAPI_Latency_Comparison_v07.json) · [Stress data](docs/Native_WASAPI_Stress_v07.json) · [Engineering findings](docs/Windows_Latency_Findings.md)
+
+## Current limitations
+
+- The 73.01 ms result is a software render-to-render measurement on one laptop. Application buffering, the physical output path, headphones and other hardware affect actual end-to-end latency.
+- Real-time instrument monitoring is still latency-sensitive. The tested Realtek render and VB-CABLE capture endpoints have 10 ms minimum shared-mode periods; a smaller queue tested at 65.87 ms produced playback interruptions and was rejected.
+- The 90-second stress run provides evidence under a controlled workload. Extended production sessions, diverse sound cards and personal headphone auditions remain part of future qualification.
+- Native 9.1 requires a ten-channel PCM source and compatible Windows endpoints. Stereo sources can use virtual surround; their spatial channels are derived from the stereo signal.
+- The renderer uses measured MIT KEMAR HRTFs. Individual listeners may perceive elevation, depth and front/back localization differently.
+- Windows system-wide monitoring currently relies on VB-CABLE. Direct DAW integration and Android support are development milestones. The native transport is a C++ user-mode WASAPI bridge; the current spatial DSP runs in Python.
+- Installation currently requires Python dependencies. The native bridge additionally requires a local C++ build and qualification; ready-to-install binaries and installer packages are future release deliverables.
 
 ## Direct DAW monitoring and Android
 
