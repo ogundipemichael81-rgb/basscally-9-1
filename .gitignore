@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.dll
+*.obj
+*.lib
+*.exp
+*.pdb
+*.tmp
+/Playback_Settings.json
+/Playback_Status.json
+/Original_Endpoint_Formats.json
+/Format_Startup_Error.txt
+/Native_Transport_Profile.json
+/qualification/
+/reports/
+/*.wav

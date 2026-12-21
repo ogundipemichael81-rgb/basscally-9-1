@@ -1,0 +1,70 @@
+[
+  {
+    "backend": "portaudio",
+    "warmup_seconds": 2.0,
+    "measurements": [
+      {
+        "latency_ms": 82.9772333984375,
+        "source_match": 0.9999991272550036,
+        "render_match": 0.9369697645643837
+      },
+      {
+        "latency_ms": 82.2748333984375,
+        "source_match": 1.0000000186444478,
+        "render_match": 0.9339315592578809
+      },
+      {
+        "latency_ms": 82.2840333984375,
+        "source_match": 0.9999995653074167,
+        "render_match": 0.9379015355326126
+      }
+    ],
+    "median_ms": 82.2840333984375
+  },
+  {
+    "backend": "native-capture",
+    "warmup_seconds": 2.0,
+    "measurements": [
+      {
+        "latency_ms": 73.229,
+        "source_match": 0.9999991272550036,
+        "render_match": 0.9338765714019628
+      },
+      {
+        "latency_ms": 73.0107333984375,
+        "source_match": 1.0000000186444478,
+        "render_match": 0.9400185999662056
+      },
+      {
+        "latency_ms": 72.8742,
+        "source_match": 0.9999995653074167,
+        "render_match": 0.9261915550915423
+      }
+    ],
+    "median_ms": 73.0107333984375,
+    "bridge_stats": {
+      "result": 0,
+      "capture_period": 480,
+      "render_period": 480,
+      "capture_buffer": 1056,
+      "render_buffer": 1056,
+      "capture_latency_100ns": 0,
+      "render_latency_100ns": 0,
+      "captured_frames": 261120,
+      "rendered_frames": 262021,
+      "discontinuities": 0,
+      "timestamp_errors": 0,
+      "active_underruns": 0,
+      "overruns": 0,
+      "callbacks": 544,
+      "initial_primes": 1,
+      "render_starvations": 0,
+      "input_overruns": 0,
+      "max_callback_ms": 8.40809990234375,
+      "max_queue_ms": 10.354166666666666,
+      "mean_transport_ms": 30.713650645060287,
+      "max_transport_ms": 37.8563333984375,
+      "timing_samples": 1083
+    }
+  }
+]
